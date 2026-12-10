@@ -74,8 +74,10 @@ def main():
     print(f"{'':10s}{'AP':>7s}{'AP50':>7s}{'AP75':>7s}{'APs':>7s}{'APm':>7s}{'APl':>7s}")
     for t in ("bbox", "segm"):
         r = st[t]
-        print(f"{t:10s}" + "".join(f"{r[k]:7.2f}" for k in ("AP", "AP50", "AP75", "APs", "APm", "APl")))
-    print("per-class segm AP:", {k: round(v, 2) for k, v in st["segm"]["per_class_AP"].items()})
+        print(f"{t:10s}" + "".join(f"{r[k]:7.2f}" if r[k] is not None else f"{'n/a':>7s}"
+                                   for k in ("AP", "AP50", "AP75", "APs", "APm", "APl")))
+    print("per-class segm AP:", {k: (round(v, 2) if v is not None else "n/a")
+                                 for k, v in st["segm"]["per_class_AP"].items()})
     print("saved ->", out)
 
 

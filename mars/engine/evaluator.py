@@ -71,13 +71,16 @@ def coco_eval(coco_gt, results, iou_type: str) -> Dict:
     E.evaluate()
     E.accumulate()
     E.summarize()
-    out = {k: float(E.stats[i]) * 100 for i, k in enumerate(_KEYS)}
+    # COCOeval reports -1 when a metric is undefined (e.g. no small/large objects in the
+    # split). Keep that as None (JSON null) instead of turning it into -100.
+    out = {k: (float(E.stats[i]) * 100 if E.stats[i] > -1 else None) for i, k in enumerate(_KEYS)}
     prec = E.eval["precision"]  # [T,R,K,A,M]
     per_class = {}
     for k, cid in enumerate(E.params.catIds):
         p = prec[:, :, k, 0, 2]
         p = p[p > -1]
-        per_class[coco_gt.cats[cid]["name"]] = float(p.mean() * 100) if p.size else 0.0
+        # None = class has no ground truth in this split (undefined, not 0 AP)
+        per_class[coco_gt.cats[cid]["name"]] = float(p.mean() * 100) if p.size else None
     out["per_class_AP"] = per_class
     return out
 
